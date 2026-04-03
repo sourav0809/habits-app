@@ -12,26 +12,25 @@ import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import type {AuthStackParamList} from '@/types/navigation';
 import Button from '@/components/Button';
 import Input from '@/components/Input';
-import Header from '@/components/Header';
 import Feather from 'react-native-vector-icons/Feather';
+import { useAppDispatch, useAppSelector } from '@/store';
+import { register, clearError } from '@/screens/Auth/actions/authActions';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
 export default function RegisterScreen({navigation}: Props) {
+  const dispatch = useAppDispatch();
+  const { loading, error } = useAppSelector((state) => state.auth);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
   const handleRegister = () => {
-    // Mock register, navigate to Login
-    if (email && password) {
-      navigation.replace('Login');
-    }
+    dispatch(register({ name, email, password }));
   };
 
   return (
     <SafeAreaView className="flex-1 bg-white">
-      <Header title="Habits" onBack={() => navigation.goBack()} />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         className="flex-1">
@@ -61,7 +60,12 @@ export default function RegisterScreen({navigation}: Props) {
               <Input
                 placeholder="Full Name"
                 value={name}
-                onChangeText={setName}
+                onChangeText={(text) => {
+                  setName(text);
+                  if (error) {
+                    dispatch(clearError());
+                  }
+                }}
                 autoCapitalize="words"
                 className="bg-gray-50 border-gray-100 py-4 px-5 rounded-2xl text-gray-800 font-medium"
               />
@@ -71,7 +75,12 @@ export default function RegisterScreen({navigation}: Props) {
               <Input
                 placeholder="Email address"
                 value={email}
-                onChangeText={setEmail}
+                onChangeText={(text) => {
+                  setEmail(text);
+                  if (error) {
+                    dispatch(clearError());
+                  }
+                }}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 className="bg-gray-50 border-gray-100 py-4 px-5 rounded-2xl text-gray-800 font-medium"
@@ -82,16 +91,26 @@ export default function RegisterScreen({navigation}: Props) {
               <Input
                 placeholder="Create a password"
                 value={password}
-                onChangeText={setPassword}
+                onChangeText={(text) => {
+                  setPassword(text);
+                  if (error) {
+                    dispatch(clearError());
+                  }
+                }}
                 secureTextEntry
                 className="bg-gray-50 border-gray-100 py-4 px-5 rounded-2xl text-gray-800 font-medium"
               />
             </View>
 
             <View className="mt-8">
+              {error ? (
+                  <Text className="text-rose-500 font-medium mb-3 text-sm text-center">{error}</Text>
+              ) : null}
               <Button
-                title="Create Account"
+                title={loading ? 'Creating Account...' : 'Create Account'}
                 onPress={handleRegister}
+                disabled={loading}
+                loading={loading}
                 rounded="xl"
                 className="bg-emerald-500 py-4 shadow-xl shadow-emerald-200"
               />
