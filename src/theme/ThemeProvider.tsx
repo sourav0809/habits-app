@@ -33,6 +33,8 @@ export const useTheme = () => useContext(ThemeContext);
  * It manages theme state, persists theme using AsyncStorage,
  * and syncs NativeWind color scheme accordingly.
  */
+import { SplashScreen } from '../components/SplashScreen';
+
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
     const { setColorScheme } = useNativeWindColorScheme();
 
@@ -63,7 +65,10 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
                 setThemeState('light');
                 setColorScheme('light');
             } finally {
-                setIsReady(true);
+                // Artificial delay to show the splash screen
+                setTimeout(() => {
+                    setIsReady(true);
+                }, 2000);
             }
         })();
     }, [setColorScheme]);
@@ -110,14 +115,20 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
         }, 100);
     }, [theme, setColorScheme]);
 
-    // Render empty screen with correct background color until ready to avoid flicker
-    if (!isReady) {
-        return <View className={`flex-1 ${theme === 'dark' ? 'bg-black' : 'bg-white'}`} />;
-    }
-
     return (
         <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
-            <View className={`flex-1 ${theme === 'dark' ? 'dark bg-black' : 'bg-white'}`}>{children}</View>
+            <View className={`flex-1 ${theme === 'dark' ? 'dark bg-black' : 'bg-white'}`}>
+                {/* Always render children but keep them hidden/loading until ready if necessary */}
+                {/* To prevent navigation context loss, we avoid the conditional null/blank check for the main tree */}
+                {children}
+
+                {/* Splash Screen overlay while initializing */}
+                {!isReady && (
+                    <View className="absolute inset-x-0 inset-y-0 z-50">
+                        <SplashScreen />
+                    </View>
+                )}
+            </View>
         </ThemeContext.Provider>
     );
 };

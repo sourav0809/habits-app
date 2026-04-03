@@ -23,9 +23,5 @@ export default function App() {
     );
   }
 
-  return (
-    <NavigationContainer>
-      {isAuthenticated ? <AppNavigator /> : <AuthNavigator />}
-    </NavigationContainer>
-  );
+  return isAuthenticated ? <AppNavigator /> : <AuthNavigator />;
 }

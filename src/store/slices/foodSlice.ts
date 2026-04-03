@@ -64,6 +64,31 @@ export const fetchFoodLogs = createAsyncThunk(
     }
 );
 
+export const updateFoodLog = createAsyncThunk(
+    'food/updateLog',
+    async (payload: { log_id: string; quantity: number; log_time?: string }, { rejectWithValue }) => {
+        try {
+            const { log_id, ...rest } = payload;
+            const response = await api.patch<FoodConsumption>(`foods/logs/${log_id}`, rest);
+            return response.data;
+        } catch (error: any) {
+            return rejectWithValue(error.response?.data?.detail || 'Failed to update food log');
+        }
+    }
+);
+
+export const deleteFoodLog = createAsyncThunk(
+    'food/deleteLog',
+    async (log_id: string, { rejectWithValue }) => {
+        try {
+            await api.delete(`foods/logs/${log_id}`);
+            return log_id;
+        } catch (error: any) {
+            return rejectWithValue(error.response?.data?.detail || 'Failed to delete food log');
+        }
+    }
+);
+
 const foodSlice = createSlice({
     name: 'food',
     initialState,
@@ -85,6 +110,23 @@ const foodSlice = createSlice({
             .addCase(fetchFoodLogs.fulfilled, (state, action) => {
                 state.logs = action.payload;
                 state.totalCaloriesToday = action.payload
+                    .filter(log => dayjs(log.dateAndTime).isSame(dayjs(), 'day'))
+                    .reduce((sum, log) => sum + log.totalCalories, 0);
+            })
+            .addCase(updateFoodLog.fulfilled, (state, action) => {
+                const index = state.logs.findIndex(log => log.id === action.payload.id);
+                if (index !== -1) {
+                    state.logs[index] = action.payload;
+                }
+                // Recalculate today's total
+                state.totalCaloriesToday = state.logs
+                    .filter(log => dayjs(log.dateAndTime).isSame(dayjs(), 'day'))
+                    .reduce((sum, log) => sum + log.totalCalories, 0);
+            })
+            .addCase(deleteFoodLog.fulfilled, (state, action) => {
+                state.logs = state.logs.filter(log => log.id !== action.payload);
+                // Recalculate today's total
+                state.totalCaloriesToday = state.logs
                     .filter(log => dayjs(log.dateAndTime).isSame(dayjs(), 'day'))
                     .reduce((sum, log) => sum + log.totalCalories, 0);
             });

@@ -10,6 +10,7 @@ import { useNavigation } from '@react-navigation/native';
 import { MainTabNavigationProp } from '@/types/navigation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BarChart } from 'react-native-chart-kit';
+import { HabitsHeader } from '@/components/HabitsHeader';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -17,6 +18,7 @@ export default function HomeScreen() {
     const dispatch = useAppDispatch();
     const insets = useSafeAreaInsets();
     const navigation = useNavigation<MainTabNavigationProp>();
+    
     const { totalCaloriesToday, logs: foodLogs } = useAppSelector(state => state.food);
     const { totalToday: waterToday, logs: waterLogs } = useAppSelector(state => state.water);
     const { currentGoal } = useAppSelector(state => state.goals);
@@ -34,23 +36,11 @@ export default function HomeScreen() {
         refreshData();
     }, [refreshData]);
 
-    const getGreeting = () => {
-        const hour = dayjs().hour();
-        if (hour < 12) {
-            return 'Good morning';
-        }
-        if (hour < 17) {
-            return 'Good afternoon';
-        }
-        return 'Good evening';
-    };
-
     const calorieGoal = currentGoal?.targetCalories || 2000;
     const waterGoal = currentGoal?.targetWaterMl || 2500;
     const calorieProgress = Math.min((totalCaloriesToday / calorieGoal) * 100, 100);
     const waterProgress = Math.min((waterToday / waterGoal) * 100, 100);
 
-    // Prepare Chart Data (Last 7 Days)
     const chartData = useMemo(() => {
         const labels = [];
         const calorieData = [];
@@ -75,7 +65,8 @@ export default function HomeScreen() {
     }, [foodLogs, waterLogs]);
 
     return (
-        <View className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
+        <View className="flex-1 bg-white">
+            <HabitsHeader onProfilePress={() => (navigation as any).navigate('Profile')} />
             <ScrollView
                 className="flex-1 bg-gray-50/50"
                 contentContainerStyle={{ paddingBottom: 40 }}
@@ -83,24 +74,14 @@ export default function HomeScreen() {
                     <RefreshControl refreshing={false} onRefresh={refreshData} tintColor="#10B981" />
                 }
             >
-                {/* Header */}
-                <View className="px-6 pt-2 pb-8 bg-white rounded-b-[40px] shadow-sm shadow-emerald-100 flex-row justify-between items-center">
-                    <View>
-                        <Text className="text-gray-400 font-medium mb-1">{getGreeting()},</Text>
-                        <Text className="text-3xl font-bold text-gray-900">{user?.name?.split(' ')[0] || 'Member'}</Text>
-                    </View>
-                    <TouchableOpacity
-                        onPress={() => navigation.navigate('Profile')}
-                        className="w-12 h-12 bg-emerald-100 rounded-2xl items-center justify-center shadow-md shadow-emerald-200"
-                    >
-                        <Text className="text-emerald-600 font-bold text-lg">
-                            {user?.name?.charAt(0).toUpperCase() || 'U'}
-                        </Text>
-                    </TouchableOpacity>
+                {/* Greeting (Optional small subtitle) */}
+                <View className="px-6 py-4">
+                    <Text className="text-gray-400 font-medium">Welcome back,</Text>
+                    <Text className="text-xl font-bold text-gray-900">{user?.name?.split(' ')[0] || 'Member'}</Text>
                 </View>
 
                 {/* Quick Actions Shortcuts */}
-                <View className="px-6 -mt-6 mb-8 flex-row justify-between">
+                <View className="px-6 mb-8 flex-row justify-between">
                     <TouchableOpacity
                         onPress={() => navigation.navigate('Food')}
                         className="bg-white rounded-3xl p-4 flex-1 mr-2 shadow-sm shadow-emerald-50 border border-emerald-50 flex-row items-center"

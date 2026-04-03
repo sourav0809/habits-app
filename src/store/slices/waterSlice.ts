@@ -41,6 +41,31 @@ export const fetchWaterLogs = createAsyncThunk(
     }
 );
 
+export const updateWaterLog = createAsyncThunk(
+    'water/updateLog',
+    async (payload: { log_id: string; amount_ml: number; intake_time?: string }, { rejectWithValue }) => {
+        try {
+            const { log_id, ...rest } = payload;
+            const response = await api.patch<WaterConsumption>(`water/logs/${log_id}`, rest);
+            return response.data;
+        } catch (error: any) {
+            return rejectWithValue(error.response?.data?.detail || 'Failed to update water log');
+        }
+    }
+);
+
+export const deleteWaterLog = createAsyncThunk(
+    'water/deleteLog',
+    async (log_id: string, { rejectWithValue }) => {
+        try {
+            await api.delete(`water/logs/${log_id}`);
+            return log_id;
+        } catch (error: any) {
+            return rejectWithValue(error.response?.data?.detail || 'Failed to delete water log');
+        }
+    }
+);
+
 const waterSlice = createSlice({
     name: 'water',
     initialState,
@@ -66,6 +91,23 @@ const waterSlice = createSlice({
             .addCase(fetchWaterLogs.fulfilled, (state, action) => {
                 state.logs = action.payload;
                 state.totalToday = action.payload
+                    .filter(log => dayjs(log.dateAndTime).isSame(dayjs(), 'day'))
+                    .reduce((sum, log) => sum + log.amountMl, 0);
+            })
+            .addCase(updateWaterLog.fulfilled, (state, action) => {
+                const index = state.logs.findIndex(log => log.id === action.payload.id);
+                if (index !== -1) {
+                    state.logs[index] = action.payload;
+                }
+                // Recalculate today's total
+                state.totalToday = state.logs
+                    .filter(log => dayjs(log.dateAndTime).isSame(dayjs(), 'day'))
+                    .reduce((sum, log) => sum + log.amountMl, 0);
+            })
+            .addCase(deleteWaterLog.fulfilled, (state, action) => {
+                state.logs = state.logs.filter(log => log.id !== action.payload);
+                // Recalculate today's total
+                state.totalToday = state.logs
                     .filter(log => dayjs(log.dateAndTime).isSame(dayjs(), 'day'))
                     .reduce((sum, log) => sum + log.amountMl, 0);
             });
