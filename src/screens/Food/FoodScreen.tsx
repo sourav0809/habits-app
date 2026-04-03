@@ -25,9 +25,8 @@ const formatError = (err: any): string => {
     return 'An unexpected error occurred';
 };
 
-export default function FoodScreen() {
+export default function FoodScreen({ navigation }: { navigation: MainTabNavigationProp }) {
     const dispatch = useAppDispatch();
-    const navigation = useNavigation<MainTabNavigationProp>();
     const { catalog, logs, loading } = useAppSelector(state => state.food);
 
     const [isAddModalVisible, setIsAddModalVisible] = useState(false);

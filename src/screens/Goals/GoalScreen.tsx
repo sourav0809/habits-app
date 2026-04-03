@@ -21,9 +21,8 @@ const formatError = (err: any): string => {
     return 'An unexpected error occurred';
 };
 
-export default function GoalScreen() {
+export default function GoalScreen({ navigation }: { navigation: MainTabNavigationProp }) {
     const dispatch = useAppDispatch();
-    const navigation = useNavigation<MainTabNavigationProp>();
     const { currentGoal, loading } = useAppSelector(state => state.goals);
     const { user } = useAppSelector(state => state.auth);
 

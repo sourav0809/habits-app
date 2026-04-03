@@ -14,10 +14,9 @@ import { HabitsHeader } from '@/components/HabitsHeader';
 
 const screenWidth = Dimensions.get('window').width;
 
-export default function HomeScreen() {
+export default function HomeScreen({ navigation }: { navigation: MainTabNavigationProp }) {
     const dispatch = useAppDispatch();
     const insets = useSafeAreaInsets();
-    const navigation = useNavigation<MainTabNavigationProp>();
     
     const { totalCaloriesToday, logs: foodLogs } = useAppSelector(state => state.food);
     const { totalToday: waterToday, logs: waterLogs } = useAppSelector(state => state.water);

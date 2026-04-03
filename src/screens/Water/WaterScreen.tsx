@@ -25,9 +25,8 @@ const formatError = (err: any): string => {
     return 'An unexpected error occurred';
 };
 
-export default function WaterScreen() {
+export default function WaterScreen({ navigation }: { navigation: MainTabNavigationProp }) {
     const dispatch = useAppDispatch();
-    const navigation = useNavigation<MainTabNavigationProp>();
     const { totalToday, logs, loading } = useAppSelector(state => state.water);
     const { currentGoal } = useAppSelector(state => state.goals);
 
